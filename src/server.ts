@@ -31,11 +31,11 @@ export async function startServer(): Promise<void> {
   };
 
   if (config.isStdioMode) {
-    const server = createServer(config.auth, serverOptions);
+    const server = createServer(serverOptions);
     const transport = new StdioServerTransport();
     await server.connect(transport);
   } else {
-    const createMcpServer = () => createServer(config.auth, serverOptions);
+    const createMcpServer = () => createServer(serverOptions);
     console.log(`Initializing Figma MCP Server in HTTP mode on ${config.host}:${config.port}...`);
     await startHttpServer(config.host, config.port, createMcpServer);
 
@@ -58,6 +58,10 @@ export async function startHttpServer(
   }
 
   const app = createMcpExpressApp({ host });
+
+  app.get("/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
 
   const handlePost = async (req: Request, res: Response) => {
     Logger.log("Received StreamableHTTP request");

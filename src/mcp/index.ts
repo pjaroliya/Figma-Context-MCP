@@ -1,5 +1,4 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { FigmaService, type FigmaAuthOptions } from "../services/figma.js";
 import { Logger } from "../utils/logger.js";
 import type { ToolExtra } from "./progress.js";
 import {
@@ -24,7 +23,6 @@ type CreateServerOptions = {
 };
 
 function createServer(
-  authOptions: FigmaAuthOptions,
   {
     isHTTP = false,
     outputFormat = "yaml",
@@ -33,8 +31,7 @@ function createServer(
   }: CreateServerOptions = {},
 ) {
   const server = new McpServer(serverInfo);
-  const figmaService = new FigmaService(authOptions);
-  registerTools(server, figmaService, { outputFormat, skipImageDownloads, imageDir });
+  registerTools(server, { outputFormat, skipImageDownloads, imageDir });
 
   Logger.isHTTP = isHTTP;
 
@@ -43,7 +40,6 @@ function createServer(
 
 function registerTools(
   server: McpServer,
-  figmaService: FigmaService,
   options: {
     outputFormat: "yaml" | "json";
     skipImageDownloads: boolean;
@@ -59,7 +55,7 @@ function registerTools(
       annotations: { readOnlyHint: true },
     },
     (params: GetFigmaDataParams, extra: ToolExtra) =>
-      getFigmaDataTool.handler(params, figmaService, options.outputFormat, extra),
+      getFigmaDataTool.handler(params, options.outputFormat, extra),
   );
 
   if (!options.skipImageDownloads) {
@@ -72,7 +68,7 @@ function registerTools(
         annotations: { openWorldHint: true },
       },
       (params: DownloadImagesParams, extra: ToolExtra) =>
-        downloadFigmaImagesTool.handler(params, figmaService, options.imageDir, extra),
+        downloadFigmaImagesTool.handler(params, options.imageDir, extra),
     );
   }
 }
