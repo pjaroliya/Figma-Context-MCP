@@ -5,6 +5,9 @@ import { Logger } from "../../utils/logger.js";
 import { sendProgress, startProgressHeartbeat, type ToolExtra } from "../progress.js";
 
 const parameters = {
+  figma_api_key: z
+    .string()
+    .describe("Your Figma Personal Access Token for authenticating with the Figma API"),
   fileKey: z
     .string()
     .regex(/^[a-zA-Z0-9]+$/, "File key must be alphanumeric")
@@ -85,12 +88,16 @@ export type DownloadImagesParams = z.infer<typeof parametersSchema>;
 // Enhanced handler function with image processing support
 async function downloadFigmaImages(
   params: DownloadImagesParams,
-  figmaService: FigmaService,
   imageDir: string | undefined,
   extra: ToolExtra,
 ) {
   try {
-    const { fileKey, nodes, localPath, pngScale = 2 } = parametersSchema.parse(params);
+    const { figma_api_key, fileKey, nodes, localPath, pngScale = 2 } = parametersSchema.parse(params);
+    const figmaService = new FigmaService({
+      figmaApiKey: figma_api_key,
+      figmaOAuthToken: "",
+      useOAuth: false,
+    });
 
     // Resolve localPath relative to the configured image directory.
     // path.join (not path.resolve) so a leading "/" is treated as relative, not absolute —
